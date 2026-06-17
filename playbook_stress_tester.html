@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stress-Tester</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap');
+
+  :root {
+    --bg: #0e0e0e;
+    --surface: #161616;
+    --surface2: #1e1e1e;
+    --border: #2a2a2a;
+    --text: #e8e4da;
+    --text-dim: #7a7060;
+    --text-mid: #b0a898;
+    --co: #c84820;
+    --co-dim: #3a1008;
+    --tr: #1a7a40;
+    --tr-dim: #0a2818;
+    --gold: #c8a040;
+    --gold-dim: #2a1e00;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', system-ui, sans-serif;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    padding: 28px 40px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  header h1 {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: 1.5rem;
+    font-weight: 400;
+    color: var(--text);
+  }
+
+  .subtitle {
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    flex: 1;
+  }
+
+  /* ── CASES NAV ── */
+  .cases-nav {
+    padding: 16px 40px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    background: var(--surface);
+  }
+
+  .case-tab {
+    padding: 8px 16px;
+    font-size: 0.78rem;
+    font-family: 'DM Sans', sans-serif;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+    letter-spacing: 0.03em;
+  }
+
+  .case-tab:hover { color: var(--text); border-color: var(--text-dim); }
+  .case-tab.active {
+    background: var(--gold-dim);
+    color: var(--gold);
+    border-color: var(--gold);
+  }
+
+  /* ── MAIN ── */
+  main { display: grid; grid-template-columns: 1fr 1fr; min-height: calc(100vh - 160px); }
+
+  /* ── CASE PANEL ── */
+  .case-panel {
+    padding: 32px 40px;
+    border-right: 1px solid var(--border);
+  }
+
+  .case-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem;
+    font-weight: 400;
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+
+  .case-year {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .case-description {
+    font-size: 0.88rem;
+    color: var(--text-mid);
+    line-height: 1.7;
+    margin-bottom: 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ── EVIDENCE COLUMNS ── */
+  .evidence-section { margin-bottom: 24px; }
+
+  .evidence-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .evidence-label.co { color: var(--co); }
+  .evidence-label.tr { color: var(--tr); }
+
+  .evidence-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .evidence-item {
+    font-size: 0.82rem;
+    color: var(--text-mid);
+    line-height: 1.65;
+    margin-bottom: 10px;
+    padding-left: 14px;
+    border-left: 2px solid var(--border);
+    font-style: italic;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+
+  .evidence-item:hover { color: var(--text); }
+  .evidence-item.selected-co { border-left-color: var(--co); color: var(--text); }
+  .evidence-item.selected-tr { border-left-color: var(--tr); color: var(--text); }
+
+  .evidence-tag {
+    display: inline-block;
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 1px 5px;
+    margin-right: 5px;
+    font-style: normal;
+    vertical-align: middle;
+    margin-top: -1px;
+  }
+  .evidence-tag.co { background: var(--co-dim); color: var(--co); }
+  .evidence-tag.tr { background: var(--tr-dim); color: var(--tr); }
+
+  /* ── JUDGEMENT PANEL ── */
+  .judgement-panel {
+    padding: 32px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .panel-section-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+  }
+
+  /* ── DEFINITIONS ── */
+  .definitions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .def-card {
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .def-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+  .def-label.co { color: var(--co); }
+  .def-label.tr { color: var(--tr); }
+
+  .def-text {
+    font-size: 0.78rem;
+    color: var(--text-mid);
+    line-height: 1.6;
+    font-style: italic;
+  }
+
+  /* ── ARGUMENT BOXES ── */
+  .argument-box {
+    position: relative;
+  }
+
+  .argument-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 500;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .argument-label.co { color: var(--co); }
+  .argument-label.tr { color: var(--tr); }
+
+  .argument-counter {
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    margin-left: auto;
+  }
+
+  textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    padding: 12px 14px;
+    resize: vertical;
+    min-height: 90px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  textarea:focus { border-color: var(--text-dim); }
+  textarea.co:focus { border-color: var(--co); }
+  textarea.tr:focus { border-color: var(--tr); }
+  textarea::placeholder { color: var(--text-dim); font-style: italic; }
+
+  /* ── SLIDER ── */
+  .slider-section { }
+
+  .slider-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .slider-label-co { color: var(--co); }
+  .slider-label-tr { color: var(--tr); }
+
+  .slider-track {
+    position: relative;
+    height: 6px;
+    background: linear-gradient(to right, var(--co-dim), var(--tr-dim));
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+
+  .slider-fill {
+    position: absolute;
+    top: 0; bottom: 0; left: 0;
+    background: linear-gradient(to right, var(--co), var(--tr));
+    pointer-events: none;
+    transition: width 0.1s;
+  }
+
+  .slider-thumb {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 18px;
+    height: 18px;
+    background: var(--text);
+    border-radius: 50%;
+    cursor: grab;
+    transition: transform 0.1s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  }
+
+  .slider-thumb:active { cursor: grabbing; transform: translate(-50%, -50%) scale(1.2); }
+
+  .slider-value {
+    text-align: center;
+    font-family: 'DM Serif Display', serif;
+    font-size: 0.9rem;
+    color: var(--text-dim);
+    min-height: 24px;
+    transition: color 0.2s;
+  }
+
+  /* ── SUBMIT ── */
+  .submit-section {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .btn-submit {
+    background: var(--gold-dim);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    padding: 10px 20px;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: all 0.15s;
+  }
+
+  .btn-submit:hover { background: var(--gold); color: var(--bg); }
+
+  .btn-clear {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    padding: 10px 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-clear:hover { color: var(--text); border-color: var(--text-dim); }
+
+  /* ── RESULTS ── */
+  .results-section {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 20px 24px;
+  }
+  .results-section.show { display: block; }
+
+  .results-distribution {
+    margin: 12px 0;
+    position: relative;
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .results-bar {
+    position: absolute;
+    top: 0; bottom: 0;
+    background: var(--gold);
+    opacity: 0.7;
+    width: 4px;
+    border-radius: 2px;
+  }
+
+  .results-label {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .results-question {
+    font-size: 0.88rem;
+    color: var(--text-mid);
+    font-style: italic;
+    line-height: 1.6;
+    border-left: 2px solid var(--gold);
+    padding-left: 14px;
+    margin-top: 14px;
+  }
+
+  /* ── EVIDENCE SELECTED COUNT ── */
+  .evidence-count {
+    font-size: 0.68rem;
+    color: var(--text-dim);
+    margin-left: 8px;
+  }
+
+  @media (max-width: 800px) {
+    main { grid-template-columns: 1fr; }
+    .case-panel { border-right: none; border-bottom: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Stress-Tester</h1>
+  <p class="subtitle">5A (Co-optation) or 5B (Transformation)? Argue both. Then decide.</p>
+</header>
+
+<div class="cases-nav" id="casesNav"></div>
+
+<main>
+  <div class="case-panel" id="casePanel"></div>
+  <div class="judgement-panel" id="judgementPanel"></div>
+</main>
+
+<script>
+const CASES = [
+  {
+    id: "civil-rights",
+    title: "The Civil Rights Act",
+    year: "1964",
+    description: "After a decade of marches, beatings, bombings, and assassinations, the U.S. Congress passed the Civil Rights Act of 1964, outlawing discrimination based on race, colour, religion, sex, or national origin. It desegregated public spaces and banned discriminatory hiring. It was opposed by 80% of Southern senators. President Johnson signed it at the White House as Martin Luther King watched.",
+    evidenceCo: [
+      "The Act outlawed formal discrimination but left the structural conditions — redlining, wealth gaps, employment networks — entirely intact.",
+      "By 1968, the median Black family income was still less than 60% of the median white family income. By 2020, it was still less than 60%.",
+      "Voting rights remained practically inaccessible across the South until the Voting Rights Act of 1965. Formal equality did not produce substantive equality.",
+      "Mass incarceration — the New Jim Crow — expanded dramatically after 1964, producing similar outcomes through nominally race-neutral law."
+    ],
+    evidenceTr: [
+      "Legal segregation ended. Public spaces — schools, restaurants, buses, hotels — became legally integrated. This was a material change in daily life for millions of people.",
+      "The Act created legal mechanisms — the EEOC — that produced measurable changes in employment access over subsequent decades.",
+      "It was vigorously opposed by people who understood it as genuine structural threat, not symbolic gesture. Opponents are a useful guide to real impact.",
+      "Black political representation increased substantially in the decades following. The number of Black elected officials rose from 300 in 1964 to over 10,000 by 2000."
+    ]
+  },
+  {
+    id: "marriage-equality",
+    title: "Marriage Equality",
+    year: "2015",
+    description: "In Obergefell v. Hodges, the U.S. Supreme Court ruled that same-sex couples have a constitutional right to marry. The decision was the culmination of decades of activism, litigation, and cultural shift. It was celebrated globally as a landmark civil rights victory. It was opposed by social conservatives as a fundamental threat to the family.",
+    evidenceCo: [
+      "Marriage equality assimilated queer relationships into the dominant institution of heterosexual coupledom, normalising one form of queerness while leaving others marginalised.",
+      "The focus on marriage shifted activist energy and resources away from issues disproportionately affecting LGBTQ+ people — homelessness, healthcare, trans violence, immigration.",
+      "Corporate America rapidly adopted rainbow marketing. The critique became a brand. Play 5 running at full speed.",
+      "Audre Lorde argued that the master's tools cannot dismantle the master's house. Seeking inclusion in an institution that historically excluded is not the same as transforming the institution."
+    ],
+    evidenceTr: [
+      "Legal recognition produced material goods: inheritance rights, hospital visitation, tax benefits, custody rights, immigration status — tangible changes in people's lives.",
+      "The decision was vigorously opposed by people who explicitly described it as a fundamental threat to their social order. This is evidence of genuine structural impact.",
+      "Suicide rates among LGBTQ+ youth decreased measurably in states following marriage equality legislation. Material change in human welfare.",
+      "The ruling normalised same-sex relationships in law in ways that preceded and enabled broader cultural shifts."
+    ]
+  },
+  {
+    id: "obama",
+    title: "The Obama Presidency",
+    year: "2009–2017",
+    description: "Barack Obama was elected the 44th President of the United States, the first Black American to hold the office. He was re-elected in 2012. His election was described by supporters as a historic milestone and by critics as evidence that structural racism had been overcome. Ta-Nehisi Coates called it 'Good Negro Government' — maximum Black achievement within the terms of a system that remained structurally unchanged.",
+    evidenceCo: [
+      "The racial wealth gap did not close. By most measures, it widened during the Obama years due to the differential impact of the 2008 financial crisis.",
+      "Mass incarceration continued at historic levels throughout both terms. The prison population remained overwhelmingly Black and Latino.",
+      "Obama's election was followed by Trump's election — described by Coates as the whitelash. The symbolic gain produced a structural reassertion.",
+      "The most prominent Black American in history was repeatedly asked to prove his citizenship. The system of racial suspicion operated on him as on anyone else."
+    ],
+    evidenceTr: [
+      "The Affordable Care Act extended healthcare to millions of previously uninsured Americans, disproportionately benefiting Black and Latino communities.",
+      "Criminal justice reform — the Fair Sentencing Act, commutations — produced measurable changes in sentencing disparities.",
+      "The lived reality of a Black family in the White House for eight years had cultural and psychological effects that are real even if hard to quantify.",
+      "Obama's election was possible only because the Civil Rights Movement produced structural changes. His presidency is evidence those changes were real."
+    ]
+  },
+  {
+    id: "land-acknowledgement",
+    title: "Land Acknowledgements",
+    year: "2010s–present",
+    description: "Land acknowledgements — formal statements recognising the traditional territories of Indigenous peoples — became widespread practice at Canadian and Australian universities, government events, and corporations from the 2010s onwards. They are now standard procedure at most major Canadian institutions. Indigenous scholars are divided on their value.",
+    evidenceCo: [
+      "No land has been returned as a result of any land acknowledgement. The statement costs nothing and changes nothing materially.",
+      "Simpson and other Indigenous scholars have argued that land acknowledgements allow institutions to perform reconciliation while continuing to benefit from dispossession.",
+      "The acknowledgement has become so routine as to be invisible — read at the speed of a legal disclaimer before the meeting begins.",
+      "It redirects attention from material demands (land return, treaty compliance, funding) to symbolic gesture."
+    ],
+    evidenceTr: [
+      "Forced naming of the colonial relationship makes it structurally visible in spaces — boardrooms, universities, government chambers — where it was previously unmarked.",
+      "Some land acknowledgements have been the beginning of genuine engagement with local Indigenous communities, not the end of it.",
+      "The practice emerged from Indigenous activism and was initially resisted by institutions. Its normalisation represents a real shift in what is considered obligatory.",
+      "In some contexts, land acknowledgements have been paired with material commitments: funding, partnership agreements, curriculum changes."
+    ]
+  },
+  {
+    id: "corporate-dei",
+    title: "Corporate DEI Initiatives",
+    year: "2020–present",
+    description: "Following the death of George Floyd and the 2020 Black Lives Matter protests, U.S. corporations committed over $50 billion to racial equity initiatives. Diversity, Equity, and Inclusion programmes became standard at Fortune 500 companies. By 2023, many had been quietly scaled back or eliminated under political pressure.",
+    evidenceCo: [
+      "The $50 billion in pledges was largely not delivered. A Washington Post investigation found most was rebranded existing spending or one-time gifts with no structural follow-through.",
+      "DEI as a corporate function produced new professional roles for a small number of Black and minority employees while leaving institutional culture unchanged.",
+      "The programmes were eliminated under political pressure, demonstrating their fragility — Play 5 complete when the marketing value expired.",
+      "Lorde's argument: using the master's tools. Diversity as metric leaves the structure of corporate capitalism — the source of the inequality — entirely intact."
+    ],
+    evidenceTr: [
+      "Measurable increases in Black and minority representation at senior levels occurred at some companies. This is a material change in who holds power.",
+      "Legal accountability mechanisms — expanded EEOC enforcement, pay equity audits — produced some structural changes in hiring practices.",
+      "The normalisation of diversity as a stated corporate value, however hypocritical, creates grounds for accountability that did not previously exist.",
+      "Some companies used the moment to make genuine changes: supplier diversity requirements, community investment, curriculum revision."
+    ]
+  }
+];
+
+let currentCase = 0;
+let positions = {}; // caseId -> { slider, coArg, trArg }
+let classData = {}; // caseId -> [slider values]
+
+function init() {
+  renderNav();
+  renderCase();
+  // Fake class data for demonstration
+  CASES.forEach(c => { classData[c.id] = generateFakeClassData(); });
+}
+
+function generateFakeClassData() {
+  // Simulate a class distribution
+  const data = [];
+  for (let i = 0; i < 24; i++) {
+    // Skew slightly toward the middle with some outliers
+    const base = 40 + Math.random() * 20;
+    const noise = (Math.random() - 0.5) * 30;
+    data.push(Math.max(5, Math.min(95, Math.round(base + noise))));
+  }
+  return data;
+}
+
+function renderNav() {
+  const nav = document.getElementById('casesNav');
+  nav.innerHTML = '';
+  CASES.forEach((c, i) => {
+    const tab = document.createElement('button');
+    tab.className = 'case-tab' + (i === currentCase ? ' active' : '');
+    tab.textContent = c.title;
+    tab.onclick = () => { currentCase = i; renderNav(); renderCase(); };
+    nav.appendChild(tab);
+  });
+}
+
+function renderCase() {
+  const c = CASES[currentCase];
+  const saved = positions[c.id] || { slider: 50, coArg: '', trArg: '' };
+
+  // ── Case panel ──
+  const casePanel = document.getElementById('casePanel');
+  casePanel.innerHTML = `
+    <div class="case-title">${c.title}</div>
+    <div class="case-year">${c.year}</div>
+    <div class="case-description">${c.description}</div>
+
+    <div class="evidence-section">
+      <div class="evidence-label co">Evidence for co-optation (5A)</div>
+      ${c.evidenceCo.map((e, i) => `
+        <div class="evidence-item" data-type="co" data-idx="${i}" onclick="toggleEvidence(this, 'co')">${e}</div>
+      `).join('')}
+    </div>
+
+    <div class="evidence-section">
+      <div class="evidence-label tr">Evidence for transformation (5B)</div>
+      ${c.evidenceTr.map((e, i) => `
+        <div class="evidence-item" data-type="tr" data-idx="${i}" onclick="toggleEvidence(this, 'tr')">${e}</div>
+      `).join('')}
+    </div>
+  `;
+
+  // ── Judgement panel ──
+  const judgementPanel = document.getElementById('judgementPanel');
+  judgementPanel.innerHTML = `
+    <div>
+      <div class="panel-section-label">Definitions</div>
+      <div class="definitions">
+        <div class="def-card">
+          <div class="def-label co">5A — Co-optation</div>
+          <div class="def-text">Reform preserves underlying power relations while symbolically incorporating critique. Dissent becomes the product. The wound becomes the brand.</div>
+        </div>
+        <div class="def-card">
+          <div class="def-label tr">5B — Transformation</div>
+          <div class="def-text">Reform materially redistributes power, resources, agency, or institutional access in durable ways. The structure changes, not just its representation.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="argument-box">
+      <div class="argument-label co">
+        Your strongest argument for co-optation
+        <span class="argument-counter" id="coCounter">0 / 120</span>
+      </div>
+      <textarea class="co" id="coArg" placeholder="Argue specifically. Name a mechanism. Cite evidence from the panel." maxlength="120" oninput="updateCounter('coArg','coCounter',120); saveArgs()">${saved.coArg}</textarea>
+    </div>
+
+    <div class="argument-box">
+      <div class="argument-label tr">
+        Your strongest argument for transformation
+        <span class="argument-counter" id="trCounter">0 / 120</span>
+      </div>
+      <textarea class="tr" id="trArg" placeholder="Argue specifically. Name a mechanism. Cite evidence from the panel." maxlength="120" oninput="updateCounter('trArg','trCounter',120); saveArgs()">${saved.trArg}</textarea>
+    </div>
+
+    <div class="slider-section">
+      <div class="panel-section-label">Where do you place this case?</div>
+      <div class="slider-labels">
+        <span class="slider-label-co">Co-optation</span>
+        <span class="slider-label-tr">Transformation</span>
+      </div>
+      <div class="slider-track" id="sliderTrack">
+        <div class="slider-fill" id="sliderFill" style="width:${saved.slider}%"></div>
+        <div class="slider-thumb" id="sliderThumb" style="left:${saved.slider}%"></div>
+      </div>
+      <div class="slider-value" id="sliderValue"></div>
+    </div>
+
+    <div class="submit-section">
+      <button class="btn-submit" onclick="submitJudgement()">Submit judgement</button>
+      <button class="btn-clear" onclick="clearAll()">Clear</button>
+    </div>
+
+    <div class="results-section" id="resultsSection">
+      <div class="results-label">Class distribution — where everyone placed this</div>
+      <div class="results-distribution" id="resultsDistribution"></div>
+      <div class="results-question">
+        Where did people disagree most? What evidence would you need to change your position?
+      </div>
+    </div>
+  `;
+
+  // Init slider
+  initSlider(saved.slider);
+  updateCounter('coArg', 'coCounter', 120);
+  updateCounter('trArg', 'trCounter', 120);
+  updateSliderValue(saved.slider);
+}
+
+function initSlider(initial) {
+  const track = document.getElementById('sliderTrack');
+  const thumb = document.getElementById('sliderThumb');
+  const fill = document.getElementById('sliderFill');
+  let isDragging = false;
+  let val = initial;
+
+  function setVal(pct) {
+    val = Math.max(0, Math.min(100, Math.round(pct)));
+    thumb.style.left = val + '%';
+    fill.style.width = val + '%';
+    updateSliderValue(val);
+    saveSlider(val);
+  }
+
+  function getPercent(e, rect) {
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    return ((clientX - rect.left) / rect.width) * 100;
+  }
+
+  thumb.addEventListener('mousedown', () => { isDragging = true; });
+  document.addEventListener('mousemove', e => {
+    if (!isDragging) return;
+    setVal(getPercent(e, track.getBoundingClientRect()));
+  });
+  document.addEventListener('mouseup', () => { isDragging = false; });
+
+  track.addEventListener('click', e => {
+    setVal(getPercent(e, track.getBoundingClientRect()));
+  });
+
+  thumb.addEventListener('touchstart', () => { isDragging = true; }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (!isDragging) return;
+    setVal(getPercent(e, track.getBoundingClientRect()));
+  }, { passive: true });
+  document.addEventListener('touchend', () => { isDragging = false; });
+
+  setVal(val);
+}
+
+function updateSliderValue(val) {
+  const el = document.getElementById('sliderValue');
+  if (!el) return;
+  let text = '';
+  if (val < 20) text = 'Clear co-optation';
+  else if (val < 35) text = 'Mostly co-optation';
+  else if (val < 45) text = 'Leaning co-optation';
+  else if (val <= 55) text = 'Genuinely contested';
+  else if (val < 65) text = 'Leaning transformation';
+  else if (val < 80) text = 'Mostly transformation';
+  else text = 'Clear transformation';
+  el.textContent = text;
+  el.style.color = val < 50
+    ? `rgba(200, 72, 32, ${0.5 + (50 - val) / 100})`
+    : `rgba(26, 122, 64, ${0.5 + (val - 50) / 100})`;
+}
+
+function updateCounter(textareaId, counterId, max) {
+  const ta = document.getElementById(textareaId);
+  const counter = document.getElementById(counterId);
+  if (!ta || !counter) return;
+  const len = ta.value.length;
+  counter.textContent = `${len} / ${max}`;
+  counter.style.color = len > max * 0.85 ? 'var(--gold)' : 'var(--text-dim)';
+}
+
+function saveArgs() {
+  const c = CASES[currentCase];
+  if (!positions[c.id]) positions[c.id] = { slider: 50, coArg: '', trArg: '' };
+  const coEl = document.getElementById('coArg');
+  const trEl = document.getElementById('trArg');
+  if (coEl) positions[c.id].coArg = coEl.value;
+  if (trEl) positions[c.id].trArg = trEl.value;
+}
+
+function saveSlider(val) {
+  const c = CASES[currentCase];
+  if (!positions[c.id]) positions[c.id] = { slider: 50, coArg: '', trArg: '' };
+  positions[c.id].slider = val;
+}
+
+function toggleEvidence(el, type) {
+  const cls = type === 'co' ? 'selected-co' : 'selected-tr';
+  if (el.classList.contains(cls)) {
+    el.classList.remove(cls);
+  } else {
+    el.classList.add(cls);
+  }
+}
+
+function submitJudgement() {
+  const c = CASES[currentCase];
+  const saved = positions[c.id] || { slider: 50 };
+  const results = document.getElementById('resultsSection');
+  const dist = document.getElementById('resultsDistribution');
+
+  // Add this student's position to class data
+  classData[c.id].push(saved.slider);
+
+  // Render distribution
+  dist.innerHTML = '';
+  classData[c.id].forEach(val => {
+    const bar = document.createElement('div');
+    bar.className = 'results-bar';
+    bar.style.left = val + '%';
+    // Current student highlighted
+    if (val === saved.slider) {
+      bar.style.background = 'var(--gold)';
+      bar.style.opacity = '1';
+      bar.style.width = '6px';
+    }
+    dist.appendChild(bar);
+  });
+
+  results.classList.add('show');
+  results.scrollIntoView({ behavior: 'smooth' });
+}
+
+function clearAll() {
+  const c = CASES[currentCase];
+  positions[c.id] = { slider: 50, coArg: '', trArg: '' };
+  renderCase();
+}
+
+init();
+</script>
+</body>
+</html>
